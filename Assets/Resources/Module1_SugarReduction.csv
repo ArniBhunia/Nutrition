@@ -1,0 +1,21 @@
+rowType,moduleId,sceneId,itemId,title,stageLocationId,stepType,completionMode,waitForDialogue,lockPCCamera,allowMove,showVRLookPrompt,fadeTeleport,isCorrectChoice,enableRotation,showFloatingLabel,dialogueText,translationId,duration,expression
+MODULE,Module1_SugarReduction,,,Reducing Consumption of Sugar-Sweetened Beverages and Foods,Kitchen,,,,,,,,,,,,,,
+SCENE,Module1_SugarReduction,M1_S1_Intro,,Welcome and Introduction,,DialogueThenButton,,TRUE,TRUE,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"Hi there! Welcome! I'm your nutrition guide, and today, we're going to discover how the foods and drinks we choose can help our bodies stay healthy.",M1_S1_D1,6.5,1
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"Did you know that your body uses food for energy? You need energy to run, play, think, learn, and even sleep!",M1_S1_D2,5.5,0
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"One of the things your body uses for energy is a type of sugar called glucose.",M1_S1_D3,4.0,0
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"When the amount of glucose in your blood is higher than it should be and stays that way for a while, it is likely you have diabetes.",M1_S1_D4,6.0,0
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"There are many reasons why this can happen. The exciting thing is that there are everyday habits that can help your body manage its blood sugar.",M1_S1_D5,6.0,1
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"Today, you're going to become a Sugar Detective! We'll explore this kitchen, discover where added sugar might be hiding, and learn some simple food and drink swaps.",M1_S1_D6,6.5,6
+DIALOGUE,Module1_SugarReduction,M1_S1_Intro,,,,,,,,,,,,,,"Are you ready? Select the start button to begin your mission!",M1_S1_D7,3.5,1
+SCENE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,Understanding Sugar,,DialogueThenTask,SelectCorrectObject,TRUE,TRUE,FALSE,TRUE,TRUE,,,,,,,
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Look at the foods and drinks in front of you. Did you know that sugar can be found in many different foods?",M1_S2_D1,5.0,0
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Some foods, like fruits and plain milk, naturally contain sugar. These foods also give your body important nutrients that help you grow.",M1_S2_D2,6.0,0
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Other foods and drinks have sugar added to them when they are made or prepared. We call these added sugars.",M1_S2_D3,5.0,0
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Added sugars can be found in things like soda, candy, cookies, doughnuts and some breakfast cereals.",M1_S2_D4,5.0,0
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Eating a sweet treat sometimes is okay. But having lots of added sugar frequently can make it harder for your body to manage its blood sugar.",M1_S2_D5,6.0,0
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Whole fruits are a great choice because they contain fiber, vitamins and other nutrients your body needs.",M1_S2_D6,4.5,1
+DIALOGUE,Module1_SugarReduction,M1_S2_UnderstandingSugar,,,,,,,,,,,,,,"Let's see if you can spot a drink that contains added sugar!",M1_S2_D7,3.5,1
+OBJECT,Module1_SugarReduction,M1_S2_UnderstandingSugar,Soda,Soda,,,,,,,,,TRUE,FALSE,TRUE,"Great detective work! Soda usually has sugar added to it.",M1_S2_OBJ_SODA,3.5,6
+OBJECT,Module1_SugarReduction,M1_S2_UnderstandingSugar,Apple,Apple,,,,,,,,,FALSE,FALSE,TRUE,"Apples naturally contain sugar and also give us fiber. Try another option.",M1_S2_OBJ_APPLE,4.0,0
+OBJECT,Module1_SugarReduction,M1_S2_UnderstandingSugar,PlainMilk,Plain Milk,,,,,,,,,FALSE,FALSE,TRUE,"Plain milk naturally contains a sugar called lactose. Try again!",M1_S2_OBJ_MILK,4.0,0

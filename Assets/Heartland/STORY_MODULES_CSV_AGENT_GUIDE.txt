@@ -1,0 +1,324 @@
+================================================================================
+HEARTLAND / NUTRITION STORY MODULES & TASKS — OFFLINE AI AGENT GUIDE
+================================================================================
+Target CSV Template : Assets/Resources/Heartland_Modules_Template.csv
+Loaded By Script    : Assets/Heartland/Scripts/Gameplay/TaskSeriesManager.cs
+Editor Importer     : Tools / Inspector -> "Populate / Refresh Modules From CSV (Preserves Manual Scene Refs)"
+
+PURPOSE OF THIS FILE
+--------------------
+Use this specification to generate or edit the CSV file that drives all
+Location Modules, Scenes, Character Dialogues, Interactive Task Objects, Quizzes,
+Camera Locks, VR Look Prompts, and Teleports inside the Unity project without
+editing the Unity Inspector manually.
+
+================================================================================
+1. CSV FORMAT & PARSING RULES
+================================================================================
+- Encoding         : UTF-8 (BOM optional; stripped automatically on load).
+- Line Endings     : LF (\n) or CRLF (\r\n).
+- Multi-line text  : Write literal "\n" inside a cell for line breaks.
+- Commas/Quotes    : Wrap any cell containing a comma or quote in double quotes
+                     ("...") and escape inner quotes as double quotes ("").
+- Empty rows       : Ignored.
+- Blank cells      : Fall back to sensible defaults described below.
+- Case sensitivity : Column headers, rowType, moduleId, sceneId, itemId, enum
+                     names, and booleans are all parsed case-insensitively.
+
+EXACT 20-COLUMN HEADER (Row 1 — must match column names):
+rowType,moduleId,sceneId,itemId,title,stageLocationId,stepType,completionMode,waitForDialogue,lockPCCamera,allowMove,showVRLookPrompt,fadeTeleport,isCorrectChoice,enableRotation,showFloatingLabel,dialogueText,translationId,duration,expression
+
+================================================================================
+2. ROW TYPES & EXACT COLUMN USAGE
+================================================================================
+Rows are processed top-to-bottom. Each rowType creates or populates one entry:
+
+--------------------------------------------------------------------------------
+A. rowType = MODULE
+--------------------------------------------------------------------------------
+Represents one physical location / room in the game (e.g., Kitchen, Pantry).
+Must appear BEFORE any SCENE rows belonging to that module.
+
+Columns used:
+- rowType         : MODULE
+- moduleId        : Unique ID for this location module (e.g., Kitchen, Pantry).
+                    Cannot be blank.
+- title           : Human-readable display name (defaults to moduleId if blank).
+- stageLocationId : Optional matching locationId in StageLocationManager (e.g.,
+                    Kitchen). Leave blank if scene/module Transform anchors are
+                    used directly.
+All other columns : Leave blank.
+
+--------------------------------------------------------------------------------
+B. rowType = SCENE
+--------------------------------------------------------------------------------
+Represents one ordered step/scene inside a MODULE.
+Recommended order inside each module:
+  1. Intro scene       : stepType = DialogueThenButton (hi + Start button)
+  2. Task scene(s)     : stepType = DialogueThenTask   (dialogue -> task -> Continue)
+  3. Penultimate scene : stepType = DialogueThenQuiz   (dialogue -> quiz -> Continue)
+  4. Final scene       : stepType = DialogueThenButton (outro dialogue -> Continue -> next module)
+
+Columns used:
+- rowType          : SCENE
+- moduleId         : Parent moduleId. (If blank, attaches to most recent MODULE.)
+- sceneId          : Unique ID within this module (e.g., K_Intro, K_Task1).
+                     Cannot be blank.
+- title            : Human-readable scene title (defaults to sceneId).
+- stepType         : One of 3 enum values (default = DialogueThenTask):
+    * DialogueThenButton : Plays all DIALOGUE lines, then shows the Start /
+                           Continue button immediately when dialogue finishes.
+    * DialogueThenTask   : Plays DIALOGUE lines, enables taskObjects + camera /
+                           VR look prompt, waits for task completion rule, then
+                           shows Continue button (plus optional COMPLETE_DIALOGUE).
+    * DialogueThenQuiz   : Plays DIALOGUE lines, enables & starts quizController
+                           (UnifiedQuizController), waits for final quiz question
+                           to be answered, then shows Continue button.
+- completionMode   : Only used when stepType = DialogueThenTask (default = SelectCorrectObject):
+    * SelectCorrectObject  : Completes as soon as an OBJECT with
+                             isCorrectChoice = TRUE is clicked/grabbed. Wrong
+                             objects still speak their feedbackDialogue without
+                             completing the task.
+    * InspectAllObjects    : Completes only after EVERY OBJECT in this scene
+                             has been clicked/selected at least once.
+    * InspectAnyOneObject  : Completes as soon as ANY 1 OBJECT in this scene
+                             is selected.
+    * ManualExternalComplete : Waits for an external UnityEvent / script call
+                             to TaskSeriesManager.CompleteCurrentScene().
+- waitForDialogue  : TRUE (default) | FALSE
+    * TRUE  : Task objects, Quiz, or Start/Continue button remain hidden/locked
+              until all DIALOGUE rows finish speaking.
+    * FALSE : Activity unlocks immediately when entering the scene while the
+              character speaks.
+- lockPCCamera     : TRUE (default) | FALSE
+    * TRUE  : On desktop PC (!XRSettings.isDeviceActive), camera snaps/looks
+              fixed at pcFixedCameraPose / taskLookTarget and right-mouse drag
+              look is disabled. Never modifies VR headset tracking.
+    * FALSE : Restores normal PC camera free-look.
+- allowMove        : FALSE (default) | TRUE
+    * FALSE : Disables player locomotion (WASD on PC, XR Move/Teleport in VR)
+              while at this station.
+    * TRUE  : Allows player movement at this station.
+- showVRLookPrompt : TRUE (default) | FALSE
+    * TRUE  : On VR (XRSettings.isDeviceActive), VRLookAtTaskPrompt monitors
+              camera angle vs taskLookTarget and pops up "Look up / down / left /
+              right / turn around" if player looks away too long.
+- fadeTeleport     : TRUE (default) | FALSE
+    * TRUE  : Fades screen to black via StageLocationManager, moves character
+              and player to this scene's anchors (or module defaults if unset),
+              swaps visuals behind black hold, then fades back in.
+    * FALSE : Switches dialogue/objects in-place without fading/teleporting.
+All other columns  : Leave blank.
+
+--------------------------------------------------------------------------------
+C. rowType = DIALOGUE  (or COMPLETE_DIALOGUE)
+--------------------------------------------------------------------------------
+Adds one line of speech to the parent SCENE.
+- DIALOGUE          : Appended in order to scene.dialogueLines. Played
+                      continuously one after another with CharacterDialogueController's
+                      configurable 0 to 5 second pause between lines.
+- COMPLETE_DIALOGUE : Sets scene.completionDialogue (single line spoken right
+                      when a task or quiz completes and the Continue button
+                      appears). Overwrites if multiple are given for the same scene.
+
+Columns used:
+- rowType       : DIALOGUE or COMPLETE_DIALOGUE
+- moduleId      : Parent moduleId (defaults to most recent MODULE if blank).
+- sceneId       : Parent sceneId (defaults to most recent SCENE if blank).
+- dialogueText  : Text spoken & shown in subtitles (PC ScreenSpace bottom bar
+                  on desktop, character-orbiting WorldSpace canvas in VR).
+                  Used as fallback if TranslationManager does not override via
+                  translationId.
+- translationId : Optional ID in AquaData_Text / AquaData_Dialogue CSV AND key
+                  for automatic voice/lip-sync lookup:
+                  1) Resources/BakedData/{translationId}_{lang}
+                  2) Resources/BakedData/{translationId}
+                  3) Resources/Audio/{translationId}_{lang}
+                  4) Resources/Audio/{translationId}
+                  Leave blank if not using localized audio/CSV lookup yet.
+- duration      : Fallback duration in seconds (float, default = 2.5) used to
+                  pace continuous dialogue playback when no AudioClip or
+                  BakedData clip is attached.
+- expression    : Optional Animator float for "Expression" parameter during this
+                  line (default = -1, meaning keep current expression).
+                  Standard BoZo values:
+                    -1 = Unchanged
+                     0 = Neutral
+                     1 = Smile
+                     2 = Angry
+                     3 = Sad
+                     4 = Surprised
+                     5 = Devious
+                     6 = Happy
+All other columns : Leave blank.
+
+--------------------------------------------------------------------------------
+D. rowType = OBJECT
+--------------------------------------------------------------------------------
+Defines one interactive 3D object inside a DialogueThenTask scene.
+
+Columns used:
+- rowType           : OBJECT
+- moduleId          : Parent moduleId (defaults to most recent MODULE if blank).
+- sceneId           : Parent sceneId (defaults to most recent SCENE if blank).
+- itemId            : Unique stable key within the scene (e.g., Can_009, Apple_01).
+                      Important: Re-importing CSV matches saved Inspector
+                      references (targetObject, customLabelCanvas, etc.) by this
+                      itemId so manual scene assignments are never lost.
+- title             : Text shown on the object's floating World-Space UI label
+                      and announced to screen readers (no connecting line is drawn).
+- isCorrectChoice   : TRUE | FALSE (default = FALSE).
+                      Used when parent SCENE has completionMode = SelectCorrectObject.
+- enableRotation    : TRUE | FALSE (default = FALSE).
+                      * On PC : When clicked, shows rotation buttons (< > ^ v)
+                        under the object's floating label (or uses a custom panel).
+                      * On VR : Enables XRGrabInteractable + kinematic Rigidbody
+                        so the player can pick up and rotate the object in VR.
+- showFloatingLabel : TRUE (default) | FALSE. Enables floating UI text label
+                      above the object (billboarded to main camera).
+- dialogueText      : Verbal feedback spoken by the character when this object
+                      is clicked on PC or selected/grabbed in VR.
+- translationId     : Optional TranslationManager / BakedData / Audio lookup ID
+                      for this object's verbal feedback line.
+- duration          : Fallback speech duration in seconds (float, default = 2.5).
+- expression        : Character facial expression during feedback (-1 or 0..6).
+All other columns : Leave blank.
+
+================================================================================
+3. COMPLETE FUNCTION & SCRIPT REFERENCE (HOW EVERYTHING WORKS AT RUNTIME)
+================================================================================
+
+1) TaskSeriesManager (Assets/Heartland/Scripts/Gameplay/TaskSeriesManager.cs)
+   - Controls the entire Module -> Scene hierarchy in one place.
+   - Key functions:
+     * Awake()
+         Auto-resolves StageLocationManager, PlayerLocomotionController,
+         CharacterDialogueController, and VRLookAtTaskPrompt. If loadFromCSVOnAwake
+         is true, calls LoadModulesFromCSV(). Attaches/configures TaskInteractableObject
+         on every assigned targetObject, wires Continue/Start buttons to Advance(),
+         and hides all task objects, quizzes, and Continue buttons until started.
+     * LoadModulesFromCSV()
+         Reads storyCSVOverride (or Resources.Load<TextAsset>(storyCSVResourceName)),
+         rebuilds modules/scenes/dialogues/objects/toggles, and preserves previously
+         assigned Unity scene references (anchors, cameras, targets, quizzes,
+         buttons) matched by moduleId, sceneId, and itemId.
+     * StartStory() / StartTaskSeries()
+         Begins Module 0, Scene 0. Also auto-triggered if arriving at
+         autoStartLocationId (e.g. "Kitchen") when autoStartFirstModuleOnLocation
+         is enabled.
+     * StartModule(int index | string moduleId)
+         Starts the specified module at its Scene 0.
+     * GoToScene(int moduleIndex, int sceneIndex)
+         Stops any prior dialogue/quiz/VR prompt; calls StageLocationManager.TeleportToAnchors
+         if fadeTeleportOnEnter is true; while screen is black, disables old scene
+         visuals, enables new scene extras, configures PC fixed camera or clears it;
+         after fade-in, starts dialogueLines continuously and unlocks the scene's
+         activity (Start/Continue button, Task objects, or Quiz).
+     * UnlockSceneActivity(scene)
+         DialogueThenButton -> calls CompleteCurrentScene() to show Start/Continue button.
+         DialogueThenTask   -> activates TaskInteractableObjects + VRLookAtTaskPrompt.
+         DialogueThenQuiz   -> enables Quiz UI, resets to Question 0, waits for final answer.
+     * HandleObjectInspected(TaskInteractableObject)
+         Deselects sibling task objects' PC rotate UIs; checks completionMode
+         (SelectCorrectObject, InspectAllObjects, InspectAnyOneObject).
+     * CompleteCurrentScene() / CompleteCurrentTask()
+         Disables VR look prompt, shows scene's Continue/Start button, and speaks
+         optional completionDialogue.
+     * Advance() / AdvanceModuleFlow() / AdvanceToNextTask()
+         Advances to next scene in current module; if at final scene, fires
+         OnModuleCompleted and starts Scene 0 of the next module; after the last
+         module ends, calls CompleteStory() (unlocks camera & movement).
+
+2) TaskInteractableObject (Assets/Heartland/Scripts/Gameplay/TaskInteractableObject.cs)
+   - Added and configured automatically by TaskSeriesManager on each targetObject.
+   - Key functions:
+     * ApplyConfiguration(cfg, defaults, dialogue) : Applies title, feedback, glow,
+       floating label, and rotation settings from TaskSeriesManager.
+     * SetupInteractionAndGlow() : Ensures Collider + PhysicsRaycaster +
+       WorldPointerInteractable + CharacterHoverHighlight (stencil outline glow
+       on static MeshRenderer or SkinnedMeshRenderer) + AccessibleObject ADA tag.
+     * SetupFloatingLabel() : Creates/binds a billboarded World-Space TextMeshPro
+       label above labelOffset (no tether line).
+     * SetupRotationModeForPlatform() : On VR + enableRotation, attaches/enables
+       XRGrabInteractable + kinematic Rigidbody (with optional snap-back on
+       release). On PC + enableRotation, disables XRGrab and shows < > ^ v buttons.
+     * SelectObject() : Marks inspected, speaks feedbackDialogue via
+       CharacterDialogueController, notifies TaskSeriesManager.
+     * RotateLeft / RotateRight / RotateUp / RotateDown / SetHoldRotate / ResetObjectPose :
+       Public methods callable from auto-generated or manually placed PC UI buttons.
+
+3) CharacterDialogueController (Assets/Heartland/Scripts/DialogueAndLipSync/CharacterDialogueController.cs)
+   - Key features used by modules & task objects:
+     * PlayDialogueSequence(sequence, onSequenceComplete) : Plays a list of
+       DialogueLine entries continuously. Waits for uLipSyncBridge.IsTalking (or
+       fallback duration when no audio clip/BakedData is present), pauses
+       pauseBetweenLinesSeconds (0 to 5 seconds), then plays the next line.
+     * PlayDialogueLine(customLine) : Interrupts sequence and immediately speaks
+       one line (used when clicking task objects or completing a task).
+     * PC vs VR Subtitles : When useScreenSpaceSubtitlesOnPC = true and
+       !XRSettings.isDeviceActive, automatically displays subtitles on a
+       ScreenSpace-Overlay bottom-center panel (HeartlandPCSubtitle_Canvas). In
+       VR, displays subtitles on the character-orbiting World-Space canvas.
+
+4) VRLookAtTaskPrompt (Assets/Heartland/Scripts/Gameplay/VRLookAtTaskPrompt.cs)
+   - Key functions:
+     * SetTaskLookTarget(target, enableMonitoring) : Watches angle between
+       Camera.main.forward and direction to taskLookTarget.
+     * In VR (or PC if allowInDesktopMode is checked), if player looks further than
+       lookAwayAngleThreshold (default 32 deg) longer than lookAwayGraceSeconds
+       (default 2.5s), shows directional guidance ("Look up toward the task",
+       "Look down toward the task", "Look left/right", "Turn around") on the
+       assigned Canvas for promptDisplaySeconds (default 3.5s) and hides once
+       the player looks toward the task.
+
+5) StageLocationManager (Assets/Heartland/Scripts/Character/StageLocationManager.cs)
+   - TeleportToAnchors(charAnchor, playerAnchor, allowMove, onScreenBlack, onFadeIn) :
+     Reused by TaskSeriesManager to fade to black, move character + player rig
+     (with VR head XZ + yaw alignment so VR players aren't offset), toggle
+     movement permissions, run scene swaps behind black hold, and fade back in.
+
+6) PlayerLocomotionController (Assets/Heartland/Scripts/PlayerAndWorld/PlayerLocomotionController.cs)
+   - SetPCCameraFixedLook(fixedCameraPose, lookAtTarget, lockLookAndMove) :
+     Desktop-only (!XRSettings.isDeviceActive) camera placement/aiming and mouse
+     look lock. Leaves VR TrackedPoseDriver completely untouched.
+   - ClearPCCameraFixedLook(...) : Restores saved local desktop camera pose/look.
+
+7) UnifiedQuizController (Assets/Heartland/Scripts/Quiz/UnifiedQuizController.cs)
+   - Reads questions by quizID from TranslationManager CSVs, handles answer
+     selection/audio/WCAG theming/Google Sheets telemetry, and fires
+     QuizCompleted when the final question (isFinalQuestion = TRUE) is answered.
+   - ResetAndStartQuiz() resets question index to 0 when entering a Quiz scene.
+
+================================================================================
+4. CHECKLIST FOR OFFLINE AI AGENT GENERATING THE CSV
+================================================================================
+When generating a module, follow this exact checklist:
+[1] Start every location with a MODULE row (unique moduleId).
+[2] Add SCENE rows under that MODULE in exact chronological play order:
+    - Intro scene:       stepType=DialogueThenButton, waitForDialogue=TRUE
+    - Task scene(s):     stepType=DialogueThenTask, completionMode=SelectCorrectObject (or InspectAllObjects)
+    - Quiz scene:        stepType=DialogueThenQuiz, waitForDialogue=TRUE
+    - Final outro scene: stepType=DialogueThenButton, waitForDialogue=TRUE
+[3] Put DIALOGUE rows immediately after each SCENE (these play continuously in order).
+[4] For DialogueThenTask scenes, add OBJECT rows after the SCENE/DIALOGUE rows:
+    - Give each OBJECT a unique, stable itemId matching the scene object role (e.g., Can_009).
+    - Set isCorrectChoice=TRUE on the right answer(s) when using SelectCorrectObject.
+    - Set enableRotation=TRUE only on objects the player needs to inspect/rotate.
+    - Optionally add one COMPLETE_DIALOGUE row for character praise after finishing the task.
+[5] Always output all 20 comma-separated columns per row (keep unused cells empty between commas).
+
+MINIMAL VALID EXAMPLE SNIPPET (Matches Header Above):
+rowType,moduleId,sceneId,itemId,title,stageLocationId,stepType,completionMode,waitForDialogue,lockPCCamera,allowMove,showVRLookPrompt,fadeTeleport,isCorrectChoice,enableRotation,showFloatingLabel,dialogueText,translationId,duration,expression
+MODULE,Kitchen,,,Kitchen Module,Kitchen,,,,,,,,,,,,,,
+SCENE,Kitchen,K_Intro,,Intro,,DialogueThenButton,,TRUE,TRUE,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Intro,,,,,,,,,,,,,,Hi! Click Start when you are ready.,,2.5,1
+SCENE,Kitchen,K_Task1,,Task 1,,DialogueThenTask,SelectCorrectObject,TRUE,TRUE,FALSE,TRUE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Task1,,,,,,,,,,,,,,Select the low-sodium soup can.,,2.5,0
+OBJECT,Kitchen,K_Task1,Can_009,Low Sodium Soup,,,,,,,,,TRUE,TRUE,TRUE,Correct! Only 140mg sodium per serving.,,3.0,1
+OBJECT,Kitchen,K_Task1,Can_012,Regular Soup,,,,,,,,,FALSE,TRUE,TRUE,Too high in sodium. Try the other one!,,3.0,2
+COMPLETE_DIALOGUE,Kitchen,K_Task1,,,,,,,,,,,,,,Nice job! Click Continue.,,2.5,1
+SCENE,Kitchen,K_Quiz,,Quiz,,DialogueThenQuiz,,TRUE,TRUE,FALSE,TRUE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Quiz,,,,,,,,,,,,,,Answer this quick quiz to continue.,,2.5,0
+SCENE,Kitchen,K_Outro,,Outro,,DialogueThenButton,,TRUE,TRUE,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Outro,,,,,,,,,,,,,,Great work! Click Continue for the next location.,,3.0,1
+================================================================================

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: c20126f9574d7b04098d3936710ae845
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 281577
+  packageName: 'BoZo: Stylized Modular Characters - Base Pack'
+  packageVersion: 2.6.4
+  assetPath: Assets/BoZo_StylizedModularCharacters/Prefabs/_CharacterCreator/Material_Selector.prefab
+  uploadId: 1034748

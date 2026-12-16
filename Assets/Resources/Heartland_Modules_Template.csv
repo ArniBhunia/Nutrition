@@ -1,0 +1,18 @@
+rowType,moduleId,sceneId,itemId,title,stageLocationId,stepType,completionMode,waitForDialogue,lockPCCamera,allowMove,showVRLookPrompt,fadeTeleport,isCorrectChoice,enableRotation,showFloatingLabel,dialogueText,translationId,duration,expression
+MODULE,Kitchen,,,Kitchen Module,Kitchen,,,,,,,,,,,,,,
+SCENE,Kitchen,K_Intro,,Intro,,DialogueThenButton,,TRUE,False,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Intro,,,,,,,,,,,,,,"Hi there! Welcome! I'm your nutrition guide, and today, we're going to discover how the foods and drinks we choose can help our bodies stay healthy.",K_INTRO_1,2.5,1
+DIALOGUE,Kitchen,K_Intro,,,,,,,,,,,,,,Let's practice reading food labels together. Click Start when ready.,K_INTRO_2,3.2,0
+SCENE,Kitchen,K_Task1,,Task 1: Find Low Sodium,,DialogueThenTask,SelectCorrectObject,TRUE,TRUE,FALSE,TRUE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Task1,,,,,,,,,,,,,,Look at the cans on the counter.,K_T1_D1,2.5,0
+DIALOGUE,Kitchen,K_Task1,,,,,,,,,,,,,,Select the low-sodium soup can.,K_T1_D2,2.8,1
+OBJECT,Kitchen,K_Task1,Can_009,Low Sodium Soup,,,,,,,,,TRUE,TRUE,TRUE,Good job! This can only has 140mg of sodium.,K_T1_CAN9_OK,3,1
+OBJECT,Kitchen,K_Task1,Can_012,Regular Soup,,,,,,,,,FALSE,TRUE,TRUE,Not quite - check the sodium percent daily value on the label.,K_T1_CAN12_NO,3,2
+COMPLETE_DIALOGUE,Kitchen,K_Task1,,,,,,,,,,,,,,Great work finding the low-sodium option! Click Continue.,K_T1_DONE,2.8,1
+SCENE,Kitchen,K_Quiz,,Kitchen Quiz,,DialogueThenQuiz,,TRUE,TRUE,FALSE,TRUE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Quiz,,,,,,,,,,,,,,Now answer a quick question before we move on.,K_QUIZ_D1,2.8,0
+SCENE,Kitchen,K_Outro,,Kitchen Outro,,DialogueThenButton,,TRUE,TRUE,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Kitchen,K_Outro,,,,,,,,,,,,,,Awesome job finishing the kitchen module! Click Continue to move to the next area.,K_OUTRO_1,3.5,1
+MODULE,Pantry,,,Pantry Module,Pantry,,,,,,,,,,,,,,
+SCENE,Pantry,P_Intro,,Pantry Intro,,DialogueThenButton,,TRUE,TRUE,FALSE,FALSE,TRUE,,,,,,,
+DIALOGUE,Pantry,P_Intro,,,,,,,,,,,,,,Welcome to the pantry! Press Start to begin.,P_INTRO_1,2.5,1

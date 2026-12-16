@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 7dc465e8f83a3d649813614acc9ef3f4
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 281577
+  packageName: 'BoZo: Stylized Modular Characters - Base Pack'
+  packageVersion: 2.6.4
+  assetPath: Assets/BoZo_StylizedModularCharacters/Prefabs/Common/Resources/BodyType/BodyType_StylizedLeanBody.prefab
+  uploadId: 1034748

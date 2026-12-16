@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 122ce15cbf1113c4bbb05dbd0aba684b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 281577
+  packageName: 'BoZo: Stylized Modular Characters - Base Pack'
+  packageVersion: 2.6.4
+  assetPath: Assets/BoZo_StylizedModularCharacters/Scripts/CharacterCreator/CreatorOutfitSet.cs
+  uploadId: 1034748

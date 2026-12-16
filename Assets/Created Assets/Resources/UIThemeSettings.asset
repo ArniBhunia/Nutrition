@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b46429da136e9a4fa8cdb0bfc37e3e9, type: 3}
+  m_Name: UIThemeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::UIThemeSettings
+  fontAsset: {fileID: 0}
+  headingFontStyle: 1
+  bodyFontStyle: 0
+  buttonFontStyle: 1
+  fontScaleMultiplier: 1
+  enforceMinimumFontSize: 1
+  minimumReadableFontSize: 14
+  enforceWCAGContrast: 1
+  minimumWCAGContrast: 4.5
+  minimumInteractiveSize: {x: 44, y: 36}
+  headingFontSize: 22
+  bodyFontSize: 16
+  buttonFontSize: 16
+  subtitleFontMin: 18
+  subtitleFontMax: 34
+  quizQuestionFontSize: 24
+  quizAnswerFontSize: 18
+  panelOpacity: 0.94
+  cardOpacity: 0.92
+  buttonOpacity: 1
+  subtitleOpacity: 0.9
+  panelBackgroundColor: {r: 0.08, g: 0.1, b: 0.14, a: 1}
+  secondaryPanelColor: {r: 0.11, g: 0.13, b: 0.18, a: 1}
+  cardBackgroundColor: {r: 0.14, g: 0.17, b: 0.23, a: 1}
+  buttonNormalColor: {r: 0.18, g: 0.22, b: 0.29, a: 1}
+  buttonActiveColor: {r: 0.18, g: 0.48, b: 0.88, a: 1}
+  buttonConfirmColor: {r: 0.12, g: 0.48, b: 0.28, a: 1}
+  buttonDangerColor: {r: 0.54, g: 0.18, b: 0.22, a: 1}
+  primaryTextColor: {r: 1, g: 1, b: 1, a: 1}
+  secondaryTextColor: {r: 0.84, g: 0.9, b: 0.98, a: 1}
+  darkTextColor: {r: 0.08, g: 0.1, b: 0.14, a: 1}
+  subtitleBackgroundColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  subtitleTextColor: {r: 1, g: 1, b: 1, a: 1}
+  subtitleCanvasSize: {x: 640, y: 160}
+  subtitleCanvasWorldScale: 0.0014
+  quizPanelBackgroundColor: {r: 0.1, g: 0.13, b: 0.19, a: 1}
+  quizSelectedColor: {r: 0.86, g: 0.66, b: 0.12, a: 1}
+  quizCorrectColor: {r: 0.14, g: 0.52, b: 0.3, a: 1}
+  quizIncorrectColor: {r: 0.64, g: 0.16, b: 0.2, a: 1}
+  quizCanvasScaleMultiplier: 1
+  customizerCanvasSize: {x: 680, y: 1080}
+  customizerCanvasWorldScale: 0.00125
+  standardSliderRowHeight: 52
+  standardButtonHeight: 40

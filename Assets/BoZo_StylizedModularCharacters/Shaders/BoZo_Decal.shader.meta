@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: fc49bfd7030422f4f816f2f196cad8ba
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 281577
+  packageName: 'BoZo: Stylized Modular Characters - Base Pack'
+  packageVersion: 2.6.4
+  assetPath: Assets/BoZo_StylizedModularCharacters/Shaders/BoZo_Decal.shader
+  uploadId: 1034748
